@@ -1,28 +1,49 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/ventvo_voice.dart';
+import '../services/supabase_voice_repository.dart';
 import '../services/voice_identity_catalog.dart';
 import '../services/voice_storage.dart';
 
 class VentvoVoiceNotifier extends AsyncNotifier<VentvoVoice?> {
   final VentvoVoiceStorage _storage = VentvoVoiceStorage();
+  final SupabaseVoiceRepository _remote = SupabaseVoiceRepository();
 
   @override
   Future<VentvoVoice?> build() async {
-    final voice = await _storage.load();
-    if (voice == null || voice.seedId != null) return voice;
+    if (_remote.isAvailable) {
+      try {
+        final remoteVoice = await _remote.fetchCurrentVoice();
+        if (remoteVoice != null) {
+          final normalized = _backfillSeedId(remoteVoice);
+          await _storage.save(normalized);
+          return normalized;
+        }
+      } catch (_) {
+        // Fall back to cached local Voice if offline.
+      }
+    }
 
+    final voice = await _storage.load();
+    if (voice == null) return null;
+
+    final normalized = _backfillSeedId(voice);
+    if (normalized.seedId != voice.seedId) {
+      await _storage.save(normalized);
+    }
+    return normalized;
+  }
+
+  VentvoVoice _backfillSeedId(VentvoVoice voice) {
+    if (voice.seedId != null) return voice;
     final name = voice.name?.trim().toLowerCase();
     if (name == null || name.isEmpty) return voice;
 
     for (final seed in VoiceIdentityCatalog.seeds) {
       if (seed.word.toLowerCase() == name) {
-        final migrated = voice.copyWith(seedId: seed.id);
-        await _storage.save(migrated);
-        return migrated;
+        return voice.copyWith(seedId: seed.id);
       }
     }
-
     return voice;
   }
 
@@ -31,11 +52,6 @@ class VentvoVoiceNotifier extends AsyncNotifier<VentvoVoice?> {
     await _storage.save(voice);
   }
 
-  /// Creates the local Voice shell used while the user shapes their Voice.
-  ///
-  /// The shell is intentionally incomplete: the following Voice steps fill
-  /// in its mark, name, resonance, and expression. Keeping one Voice object
-  /// throughout the flow prevents update methods from silently doing nothing.
   Future<VentvoVoice> ensureVoice() async {
     final existing = state.asData?.value;
     if (existing != null) return existing;
@@ -56,7 +72,15 @@ class VentvoVoiceNotifier extends AsyncNotifier<VentvoVoice?> {
   }
 
   Future<void> setVoice(VentvoVoice voice) async {
-    await _persist(voice);
+    var resolved = _backfillSeedId(voice);
+    if (_remote.isAvailable) {
+      try {
+        resolved = _backfillSeedId(await _remote.claimOrCreateVoice(resolved));
+      } catch (_) {
+        // Preserve local Voice creation even if network sync is temporarily offline.
+      }
+    }
+    await _persist(resolved);
   }
 
   Future<void> updateExpression(String expression) async {

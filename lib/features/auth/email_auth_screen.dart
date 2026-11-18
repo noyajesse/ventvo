@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/backend/ventvo_auth_service.dart';
 import '../../core/theme/ventvo_colors.dart';
 import '../../core/theme/ventvo_mark.dart';
+import '../feed/screens/feed_screen.dart';
 import '../onboarding/finding_your_voice_screen.dart';
+import '../ventvo_voice/providers/voice_provider.dart';
 
-class EmailAuthScreen extends StatefulWidget {
+class EmailAuthScreen extends ConsumerStatefulWidget {
   const EmailAuthScreen({
     super.key,
     this.startInSignInMode = false,
@@ -13,10 +17,10 @@ class EmailAuthScreen extends StatefulWidget {
   final bool startInSignInMode;
 
   @override
-  State<EmailAuthScreen> createState() => _EmailAuthScreenState();
+  ConsumerState<EmailAuthScreen> createState() => _EmailAuthScreenState();
 }
 
-class _EmailAuthScreenState extends State<EmailAuthScreen>
+class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -28,6 +32,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
 
   bool _isSignIn = false;
   bool _obscurePassword = true;
+  bool _isSubmitting = false;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -45,44 +50,21 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
       duration: const Duration(milliseconds: 1500),
     );
 
-    // ------------------------------------------------------------
-    // Ventvo mark
-    // ------------------------------------------------------------
-
     _markFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(
-        0.0,
-        0.25,
-        curve: Curves.easeOut,
-      ),
+      curve: const Interval(0.0, 0.25, curve: Curves.easeOut),
     );
 
-    _markScale = Tween<double>(
-      begin: 0.78,
-      end: 1.0,
-    ).animate(
+    _markScale = Tween<double>(begin: 0.78, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(
-          0.0,
-          0.38,
-          curve: Curves.easeOutBack,
-        ),
+        curve: const Interval(0.0, 0.38, curve: Curves.easeOutBack),
       ),
     );
-
-    // ------------------------------------------------------------
-    // Main content
-    // ------------------------------------------------------------
 
     _contentFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(
-        0.18,
-        0.65,
-        curve: Curves.easeOut,
-      ),
+      curve: const Interval(0.18, 0.65, curve: Curves.easeOut),
     );
 
     _contentSlide = Tween<Offset>(
@@ -91,25 +73,13 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
     ).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(
-          0.18,
-          0.68,
-          curve: Curves.easeOutCubic,
-        ),
+        curve: const Interval(0.18, 0.68, curve: Curves.easeOutCubic),
       ),
     );
 
-    // ------------------------------------------------------------
-    // Primary button
-    // ------------------------------------------------------------
-
     _buttonFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(
-        0.55,
-        1.0,
-        curve: Curves.easeOut,
-      ),
+      curve: const Interval(0.55, 1.0, curve: Curves.easeOut),
     );
 
     _controller.forward();
@@ -123,99 +93,120 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
     super.dispose();
   }
 
-  // ==============================================================
-  // Authentication mode
-  // ==============================================================
-
   void _toggleMode() {
+    if (_isSubmitting) return;
     setState(() {
       _isSignIn = !_isSignIn;
       _formKey.currentState?.reset();
     });
   }
 
-  // ==============================================================
-  // Continue
-  // ==============================================================
-
-  void _continue() {
+  Future<void> _continue() async {
+    if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
 
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    // ============================================================
-    // TEMPORARY DEVELOPMENT FLOW
-    //
-    // We do not have the real authentication backend connected
-    // yet, so Create Account temporarily takes us directly to
-    // Finding Your Voice.
-    //
-    // This will later be replaced by the real account creation
-    // process after Supabase/Firebase authentication is connected.
-    // ============================================================
+    final authService = ref.read(ventvoAuthServiceProvider);
+    setState(() => _isSubmitting = true);
 
-    if (!_isSignIn) {
-      Navigator.of(context).push(
-        PageRouteBuilder<void>(
-          transitionDuration: const Duration(
-            milliseconds: 500,
-          ),
-          reverseTransitionDuration: const Duration(
-            milliseconds: 350,
-          ),
-          pageBuilder: (
-            context,
-            animation,
-            secondaryAnimation,
-          ) =>
-              const FindingYourVoiceScreen(),
-          transitionsBuilder: (
-            context,
-            animation,
-            secondaryAnimation,
-            child,
-          ) {
-            final curvedAnimation = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
+    try {
+      if (!_isSignIn) {
+        final outcome = await authService.signUpWithEmail(
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
+        if (!mounted) return;
 
-            return FadeTransition(
-              opacity: curvedAnimation,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.03),
-                  end: Offset.zero,
-                ).animate(curvedAnimation),
-                child: child,
+        if (outcome.requiresEmailVerification) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Check your email to confirm your account, then sign in.',
               ),
-            );
-          },
-        ),
+            ),
+          );
+          setState(() => _isSignIn = true);
+          return;
+        }
+
+        if (!outcome.authenticated) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                outcome.errorMessage ?? 'Unable to create your account.',
+              ),
+            ),
+          );
+          return;
+        }
+
+        Navigator.of(context).push(_onboardingRoute(const FindingYourVoiceScreen()));
+        return;
+      }
+
+      final outcome = await authService.signInWithEmail(
+        email: _emailController.text,
+        password: _passwordController.text,
       );
+      if (!mounted) return;
 
-      return;
+      if (!outcome.authenticated) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              outcome.errorMessage ?? 'Unable to sign in.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      ref.invalidate(ventvoVoiceProvider);
+      final existingVoice = await ref.read(ventvoVoiceProvider.future);
+      if (!mounted) return;
+
+      if (existingVoice != null) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const FeedScreen()),
+          (route) => false,
+        );
+      } else {
+        Navigator.of(context).push(_onboardingRoute(const FindingYourVoiceScreen()));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
-
-    // ------------------------------------------------------------
-    // Temporary sign-in placeholder
-    // ------------------------------------------------------------
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Sign in will be connected soon.',
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
-  // ==============================================================
-  // Validation
-  // ==============================================================
+  PageRouteBuilder<void> _onboardingRoute(Widget page) {
+    return PageRouteBuilder<void>(
+      transitionDuration: const Duration(milliseconds: 500),
+      reverseTransitionDuration: const Duration(milliseconds: 350),
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curvedAnimation = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+
+        return FadeTransition(
+          opacity: curvedAnimation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.03),
+              end: Offset.zero,
+            ).animate(curvedAnimation),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
@@ -224,10 +215,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
       return 'Enter your email address';
     }
 
-    final emailPattern = RegExp(
-      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-    );
-
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
     if (!emailPattern.hasMatch(email)) {
       return 'Enter a valid email address';
     }
@@ -249,10 +237,6 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
     return null;
   }
 
-  // ==============================================================
-  // Input decoration
-  // ==============================================================
-
   InputDecoration _inputDecoration({
     required String hintText,
     required IconData icon,
@@ -260,70 +244,58 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
   }) {
     return InputDecoration(
       hintText: hintText,
-      prefixIcon: Icon(
-        icon,
-        size: 20,
-      ),
+      prefixIcon: Icon(icon, size: 20),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: VentvoColors.surface,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 17,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(
-          color: VentvoColors.border,
-        ),
+        borderSide: const BorderSide(color: VentvoColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(
-          color: VentvoColors.border,
-        ),
+        borderSide: const BorderSide(color: VentvoColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(
-          color: VentvoColors.primary,
-          width: 1.4,
-        ),
+        borderSide: const BorderSide(color: VentvoColors.primary, width: 1.4),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(
-          color: VentvoColors.error,
-        ),
+        borderSide: const BorderSide(color: VentvoColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(
-          color: VentvoColors.error,
-          width: 1.4,
-        ),
+        borderSide: const BorderSide(color: VentvoColors.error, width: 1.4),
       ),
     );
   }
 
-  // ==============================================================
-  // Forgot password
-  // ==============================================================
+  Future<void> _forgotPassword() async {
+    final emailError = _validateEmail(_emailController.text);
+    if (emailError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter your email address above first.'),
+        ),
+      );
+      return;
+    }
 
-  void _forgotPassword() {
+    final error = await ref
+        .read(ventvoAuthServiceProvider)
+        .sendPasswordReset(_emailController.text);
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Password reset will be connected soon.',
+          error ?? 'Password reset instructions sent to your email.',
         ),
-        behavior: SnackBarBehavior.floating,
       ),
     );
   }
-
-  // ==============================================================
-  // Build
-  // ==============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -335,20 +307,12 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-          ),
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_rounded),
         ),
       ),
       body: Stack(
         children: [
-          // ==========================================================
-          // Atmospheric glows
-          // ==========================================================
-
           Positioned(
             top: -180,
             right: -140,
@@ -358,14 +322,11 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                 height: 400,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: VentvoColors.primary.withValues(
-                    alpha: 0.055,
-                  ),
+                  color: VentvoColors.primary.withValues(alpha: 0.055),
                 ),
               ),
             ),
           ),
-
           Positioned(
             bottom: -210,
             left: -160,
@@ -375,50 +336,25 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                 height: 430,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: VentvoColors.secondary.withValues(
-                    alpha: 0.035,
-                  ),
+                  color: VentvoColors.secondary.withValues(alpha: 0.035),
                 ),
               ),
             ),
           ),
-
-          // ==========================================================
-          // Main content
-          // ==========================================================
-
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                28,
-                12,
-                28,
-                32,
-              ),
+              padding: const EdgeInsets.fromLTRB(28, 12, 28, 32),
               child: Column(
                 children: [
                   const SizedBox(height: 20),
-
-                  // ==================================================
-                  // Ventvo mark
-                  // ==================================================
-
                   FadeTransition(
                     opacity: _markFade,
                     child: ScaleTransition(
                       scale: _markScale,
-                      child: const VentvoMark(
-                        size: 68,
-                      ),
+                      child: const VentvoMark(size: 68),
                     ),
                   ),
-
                   const SizedBox(height: 26),
-
-                  // ==================================================
-                  // Heading + form
-                  // ==================================================
-
                   FadeTransition(
                     opacity: _contentFade,
                     child: SlideTransition(
@@ -426,54 +362,26 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                       child: Column(
                         children: [
                           AnimatedSwitcher(
-                            duration: const Duration(
-                              milliseconds: 250,
-                            ),
-                            transitionBuilder: (
-                              child,
-                              animation,
-                            ) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              );
-                            },
+                            duration: const Duration(milliseconds: 250),
                             child: Text(
                               _isSignIn
                                   ? 'Welcome back.'
                                   : 'Create your account.',
-                              key: ValueKey(
-                                _isSignIn,
-                              ),
+                              key: ValueKey(_isSignIn),
                               textAlign: TextAlign.center,
                               style: textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 10),
-
                           AnimatedSwitcher(
-                            duration: const Duration(
-                              milliseconds: 250,
-                            ),
-                            transitionBuilder: (
-                              child,
-                              animation,
-                            ) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              );
-                            },
+                            duration: const Duration(milliseconds: 250),
                             child: Text(
                               _isSignIn
                                   ? 'Your space is waiting for you.'
                                   : 'Make space for what you feel.',
-                              key: ValueKey(
-                                'subtitle_$_isSignIn',
-                              ),
+                              key: ValueKey('subtitle_$_isSignIn'),
                               textAlign: TextAlign.center,
                               style: textTheme.bodyMedium?.copyWith(
                                 color: VentvoColors.textSecondary,
@@ -481,18 +389,11 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 36),
-
-                          // ==================================================
-                          // Form
-                          // ==================================================
-
                           Form(
                             key: _formKey,
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.stretch,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
                                   'Email',
@@ -500,15 +401,12 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                                     color: VentvoColors.textSecondary,
                                   ),
                                 ),
-
                                 const SizedBox(height: 8),
-
                                 TextFormField(
                                   controller: _emailController,
-                                  keyboardType:
-                                      TextInputType.emailAddress,
-                                  textInputAction:
-                                      TextInputAction.next,
+                                  enabled: !_isSubmitting,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
                                   autocorrect: false,
                                   validator: _validateEmail,
                                   decoration: _inputDecoration(
@@ -516,35 +414,28 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                                     icon: Icons.mail_outline_rounded,
                                   ),
                                 ),
-
                                 const SizedBox(height: 20),
-
                                 Text(
                                   'Password',
                                   style: textTheme.labelLarge?.copyWith(
                                     color: VentvoColors.textSecondary,
                                   ),
                                 ),
-
                                 const SizedBox(height: 8),
-
                                 TextFormField(
                                   controller: _passwordController,
+                                  enabled: !_isSubmitting,
                                   obscureText: _obscurePassword,
-                                  textInputAction:
-                                      TextInputAction.done,
+                                  textInputAction: TextInputAction.done,
                                   validator: _validatePassword,
-                                  onFieldSubmitted: (_) {
-                                    _continue();
-                                  },
+                                  onFieldSubmitted: (_) => _continue(),
                                   decoration: _inputDecoration(
                                     hintText: 'Your password',
                                     icon: Icons.lock_outline_rounded,
                                     suffixIcon: IconButton(
                                       onPressed: () {
                                         setState(() {
-                                          _obscurePassword =
-                                              !_obscurePassword;
+                                          _obscurePassword = !_obscurePassword;
                                         });
                                       },
                                       icon: Icon(
@@ -555,32 +446,25 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                                     ),
                                   ),
                                 ),
-
                                 if (_isSignIn) ...[
                                   const SizedBox(height: 8),
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: TextButton(
-                                      onPressed: _forgotPassword,
-                                      child: const Text(
-                                        'Forgot password?',
-                                      ),
+                                      onPressed:
+                                          _isSubmitting ? null : _forgotPassword,
+                                      child: const Text('Forgot password?'),
                                     ),
                                   ),
                                 ],
-
                                 const SizedBox(height: 28),
-
-                                // ==================================================
-                                // Primary button
-                                // ==================================================
-
                                 FadeTransition(
                                   opacity: _buttonFade,
                                   child: SizedBox(
                                     height: 56,
                                     child: ElevatedButton(
-                                      onPressed: _continue,
+                                      onPressed:
+                                          _isSubmitting ? null : _continue,
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
                                             VentvoColors.buttonBlue,
@@ -591,31 +475,33 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                                               BorderRadius.circular(18),
                                         ),
                                       ),
-                                      child: Text(
-                                        _isSignIn
-                                            ? 'Sign In'
-                                            : 'Create Account',
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
+                                      child: _isSubmitting
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : Text(
+                                              _isSignIn
+                                                  ? 'Sign In'
+                                                  : 'Create Account',
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
                                     ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 28),
-
-                          // ==================================================
-                          // Switch mode
-                          // ==================================================
-
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 _isSignIn
@@ -626,11 +512,9 @@ class _EmailAuthScreenState extends State<EmailAuthScreen>
                                 ),
                               ),
                               TextButton(
-                                onPressed: _toggleMode,
+                                onPressed: _isSubmitting ? null : _toggleMode,
                                 child: Text(
-                                  _isSignIn
-                                      ? 'Create one'
-                                      : 'Sign in',
+                                  _isSignIn ? 'Create one' : 'Sign in',
                                 ),
                               ),
                             ],

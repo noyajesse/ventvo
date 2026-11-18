@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/backend/supabase_bootstrap.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/ventvo_colors.dart';
-import 'features/onboarding/welcome_screen.dart';
 import 'features/feed/screens/feed_screen.dart';
+import 'features/onboarding/welcome_screen.dart';
 import 'features/ventvo_voice/providers/voice_provider.dart';
 import 'systems/resonance/services/resonance_demo_data_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SupabaseBootstrap.initializeIfConfigured();
+
   runApp(
     const ProviderScope(
       child: VentvoApp(),
