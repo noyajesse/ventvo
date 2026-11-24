@@ -1,3 +1,4 @@
+﻿import '../../../core/utils/id_generator.dart';
 import '../models/echo.dart';
 import '../models/space.dart';
 import '../models/space_response.dart';
@@ -35,9 +36,6 @@ class EchoService {
     final text = content.trim();
     if (text.isEmpty) return null;
 
-    // An Echo must come from a known Voice other than the Voice that
-    // created the originating Moment. Missing identity is not proof of
-    // eligibility, so fail closed rather than allowing an unverifiable Echo.
     if (authorVoiceId == null ||
         sourceVoiceId == null ||
         authorVoiceId == sourceVoiceId) {
@@ -45,7 +43,7 @@ class EchoService {
     }
 
     final response = SpaceResponse(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: IdGenerator.newUuid(),
       spaceId: space.id,
       ventId: space.originatingVentId,
       voiceMark: voiceMark,
@@ -69,5 +67,4 @@ class EchoService {
       createdAt: response.createdAt,
     );
   }
-
 }

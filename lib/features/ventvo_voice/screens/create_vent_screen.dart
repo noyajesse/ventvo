@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/ventvo_colors.dart';
+import '../../../core/utils/id_generator.dart';
 import '../../../systems/resonance/providers/resonance_provider.dart';
 import '../../spaces/models/space.dart';
 import '../../spaces/providers/space_provider.dart';
@@ -31,6 +32,7 @@ class CreateVentScreen extends ConsumerStatefulWidget {
 class _CreateVentScreenState extends ConsumerState<CreateVentScreen> {
   late final TextEditingController controller;
   SpaceMode? selectedMode;
+  bool isReleasing = false;
 
   bool get isFromCrashOut => widget.crashOutId != null;
 
@@ -55,72 +57,90 @@ class _CreateVentScreenState extends ConsumerState<CreateVentScreen> {
   }
 
   Future<void> _releaseVent() async {
+    if (isReleasing) return;
     final content = controller.text.trim();
+    if (content.length < 3) return;
+
     final mode = selectedMode;
-    if (mode == null || content.length < 3) return;
-
-    final voice = ref.read(ventvoVoiceProvider).asData?.value;
-    final now = DateTime.now();
-    final ventId = now.millisecondsSinceEpoch.toString();
-    final spaceId = 'space_$ventId';
-    final voiceMark = voice?.mark ?? '◇';
-
-    final space = Space(
-      id: spaceId,
-      mode: mode,
-      originatingVentId: ventId,
-      creatorVoiceMark: voiceMark,
-      createdAt: now,
-    );
-
-    final vent = Vent(
-      id: ventId,
-      content: content,
-      spaceId: spaceId,      voiceMark: voiceMark,
-      ownerVoiceId: voice?.voiceId,
-      voiceName: voice?.name,
-      voiceSeedId: voice?.seedId,
-      createdAt: now,
-      originatingCrashOutId: widget.crashOutId,
-    );
-
-    await ref.read(spaceProvider.notifier).addSpace(space);
-    await ref.read(ventProvider.notifier).addVent(vent);
-    await ref.read(ventResonanceDiscoveryServiceProvider).indexVent(
-          vent: vent,
-          space: space,
-        );
-    ref.invalidate(voiceLifecycleProvider);
-    if (!mounted) return;
-
-    if (widget.crashOutId != null) {
-      if (!mounted) return;
-
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const VoiceSpaceScreen()),
-        (route) => false,
+    if (mode == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Choose "Just Listen" or "Open Discussion" first.'),
+        ),
       );
       return;
     }
 
-    // A released Moment should be experienced in its Space immediately.
-    // Replacing the composer keeps the back path returning to the Voice
-    // rather than reopening the composer.
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => SpaceScreen(space: space),
-      ),
-    );
+    setState(() => isReleasing = true);
+
+    try {
+      final voice = ref.read(ventvoVoiceProvider).asData?.value;
+      final now = DateTime.now();
+      final ventId = IdGenerator.newUuid();
+      final spaceId = IdGenerator.newUuid();
+      final voiceMark = voice?.mark ?? '◇';
+
+      final space = Space(
+        id: spaceId,
+        mode: mode,
+        originatingVentId: ventId,
+        creatorVoiceId: voice?.voiceId,
+        creatorVoiceMark: voiceMark,
+        createdAt: now,
+      );
+
+      final vent = Vent(
+        id: ventId,
+        content: content,
+        spaceId: spaceId,
+        voiceMark: voiceMark,
+        ownerVoiceId: voice?.voiceId,
+        voiceName: voice?.name,
+        voiceSeedId: voice?.seedId,
+        createdAt: now,
+        originatingCrashOutId: widget.crashOutId,
+      );
+
+      await ref.read(spaceProvider.notifier).addSpace(space);
+      await ref.read(ventProvider.notifier).addVent(vent);
+      await ref.read(ventResonanceDiscoveryServiceProvider).indexVent(
+            vent: vent,
+            space: space,
+          );
+      ref.invalidate(voiceLifecycleProvider);
+      if (!mounted) return;
+
+      if (widget.crashOutId != null) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const VoiceSpaceScreen()),
+          (route) => false,
+        );
+        return;
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SpaceScreen(space: space),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => isReleasing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not release Moment: $error'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final voice = ref.watch(ventvoVoiceProvider).asData?.value;
-    final canRelease =
-        selectedMode != null && controller.text.trim().length >= 3;
+    final canRelease = controller.text.trim().length >= 3 && !isReleasing;
     final voiceIdentity = [
       if (voice?.mark != null && voice!.mark!.trim().isNotEmpty)
         voice.mark!.trim(),
@@ -242,13 +262,22 @@ class _CreateVentScreenState extends ConsumerState<CreateVentScreen> {
                       borderRadius: BorderRadius.circular(18),
                     ),
                   ),
-                  child: Text(
-                    isFromCrashOut ? 'Release as Vent' : 'Release Moment',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: isReleasing
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          isFromCrashOut ? 'Release as Vent' : 'Release Moment',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 12),

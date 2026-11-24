@@ -1,3 +1,4 @@
+﻿import '../../../core/utils/id_generator.dart';
 import '../models/echo.dart';
 import '../models/echo_note.dart';
 import '../models/space.dart';
@@ -21,6 +22,7 @@ class EchoNoteService {
     required Echo echo,
     required String content,
     required String voiceMark,
+    String? authorVoiceId,
   }) async {
     if (!space.isOpenDiscussion) return null;
     if (echo.spaceId != space.id) return null;
@@ -29,10 +31,11 @@ class EchoNoteService {
     if (text.isEmpty) return null;
 
     final note = EchoNote(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: IdGenerator.newUuid(),
       echoId: echo.id,
       spaceId: space.id,
       ventId: echo.ventId ?? space.originatingVentId,
+      authorVoiceId: authorVoiceId,
       voiceMark: voiceMark,
       content: text,
       createdAt: DateTime.now(),

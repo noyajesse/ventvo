@@ -10,6 +10,7 @@ import '../models/echo_note.dart';
 import '../models/space.dart';
 import '../providers/echo_note_provider.dart';
 import '../providers/echo_provider.dart';
+import '../providers/space_provider.dart';
 import '../services/echo_note_service.dart';
 import '../services/echo_service.dart';
 import '../widgets/space_resonance_section.dart';
@@ -51,6 +52,10 @@ class _SpaceScreenState extends ConsumerState<SpaceScreen> {
   }
 
   Future<void> _load() async {
+    await Future.wait([
+      ref.read(ventProvider.notifier).refresh(),
+      ref.read(spaceProvider.notifier).refresh(),
+    ]);
     final loadedEchoes = await echoService.loadForSpace(widget.space.id);
     final loadedNotes = await echoNoteService.loadForSpace(widget.space.id);
     if (!mounted) return;
@@ -198,6 +203,7 @@ class _SpaceScreenState extends ConsumerState<SpaceScreen> {
                           echo: echo,
                           content: noteController.text,
                           voiceMark: voice?.mark ?? '\u25C7',
+                          authorVoiceId: voice?.voiceId,
                         );
                         if (context.mounted) Navigator.pop(context, result);
                       },
@@ -346,33 +352,40 @@ class _SpaceScreenState extends ConsumerState<SpaceScreen> {
 
     final origin = moments.first;
 
-    return ListView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 70),
-      children: [
-        _modeHeader(),
-        const SizedBox(height: 28),
-        _origin(origin),
-        if (widget.space.isOpenDiscussion) ...[
-          const SizedBox(height: 36),
-          if (echoes.isNotEmpty)
-            _echoSection()
-          else if (!isOwnMoment)
-            const Text(
-              'No Echoes yet \u2014 leave a ripple of your own experience below.',
-              style: TextStyle(
-                color: VentvoColors.textMuted,
-                fontSize: 12,
-                height: 1.45,
-              ),
-            ),
-        ],
-        const SizedBox(height: 36),
-        SpaceResonanceSection(
-          space: widget.space,
-          excludedIds: widget.space.allVentIds,
+    return RefreshIndicator(
+      onRefresh: _load,
+      color: VentvoColors.primary,
+      backgroundColor: VentvoColors.surface,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
         ),
-      ],
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 70),
+        children: [
+          _modeHeader(),
+          const SizedBox(height: 28),
+          _origin(origin),
+          if (widget.space.isOpenDiscussion) ...[
+            const SizedBox(height: 36),
+            if (echoes.isNotEmpty)
+              _echoSection()
+            else if (!isOwnMoment)
+              const Text(
+                'No Echoes yet \u2014 leave a ripple of your own experience below.',
+                style: TextStyle(
+                  color: VentvoColors.textMuted,
+                  fontSize: 12,
+                  height: 1.45,
+                ),
+              ),
+          ],
+          const SizedBox(height: 36),
+          SpaceResonanceSection(
+            space: widget.space,
+            excludedIds: widget.space.allVentIds,
+          ),
+        ],
+      ),
     );
   }
 

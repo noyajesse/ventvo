@@ -1,4 +1,4 @@
-enum SpaceMode {
+﻿enum SpaceMode {
   justListen,
   openDiscussion,
 }
@@ -7,6 +7,7 @@ class Space {
   final String id;
   final SpaceMode mode;
   final String originatingVentId;
+  final String? creatorVoiceId;
   final String creatorVoiceMark;
   final DateTime createdAt;
   final List<String> ventIds;
@@ -15,6 +16,7 @@ class Space {
     required this.id,
     required this.mode,
     required this.originatingVentId,
+    this.creatorVoiceId,
     required this.creatorVoiceMark,
     required this.createdAt,
     this.ventIds = const [],
