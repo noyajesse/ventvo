@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'voice_birth_screen.dart';
+import '../../../core/theme/ventvo_colors.dart';
 import '../providers/voice_provider.dart';
+import 'voice_birth_screen.dart';
 
 class VoiceNameScreen extends ConsumerStatefulWidget {
   const VoiceNameScreen({super.key});
@@ -14,7 +15,7 @@ class VoiceNameScreen extends ConsumerStatefulWidget {
 class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
   String? selectedName;
 
-  final List<Map<String, String>> names = [
+  final names = const [
     {
       'name': 'VAELOR',
       'meaning': 'A Voice shaped by reflection.',
@@ -47,7 +48,7 @@ class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -58,7 +59,7 @@ class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
                 'Your Voice has found its name.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: VentvoColors.textPrimary,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
@@ -68,7 +69,7 @@ class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
                 'Choose the name that feels connected to your Voice.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: VentvoColors.textSecondary,
                   fontSize: 17,
                   height: 1.5,
                 ),
@@ -84,10 +85,15 @@ class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: selected ? Colors.white24 : Colors.transparent,
+                      color: selected
+                          ? VentvoColors.primary.withValues(alpha: 0.16)
+                          : VentvoColors.surface,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: selected ? Colors.white : Colors.white24,
+                        color: selected
+                            ? VentvoColors.primary
+                            : VentvoColors.border,
+                        width: selected ? 1.5 : 1,
                       ),
                     ),
                     child: Column(
@@ -95,7 +101,7 @@ class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
                         Text(
                           item['name']!,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: VentvoColors.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
@@ -105,7 +111,7 @@ class _VoiceNameScreenState extends ConsumerState<VoiceNameScreen> {
                           item['meaning']!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Colors.white70,
+                            color: VentvoColors.textSecondary,
                             fontSize: 14,
                           ),
                         ),

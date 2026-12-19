@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'voice_space_screen.dart';
+import '../../../core/theme/ventvo_colors.dart';
 import '../providers/voice_provider.dart';
+import 'voice_space_screen.dart';
 
 class VoiceCreatedScreen extends ConsumerWidget {
   const VoiceCreatedScreen({super.key});
@@ -12,7 +13,7 @@ class VoiceCreatedScreen extends ConsumerWidget {
     final voice = ref.watch(ventvoVoiceProvider).asData?.value;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -26,12 +27,19 @@ class VoiceCreatedScreen extends ConsumerWidget {
                   width: 150,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white24, width: 2),
+                    color: VentvoColors.primary.withValues(alpha: 0.12),
+                    border: Border.all(
+                      color: VentvoColors.primary.withValues(alpha: 0.5),
+                      width: 2,
+                    ),
                   ),
                   child: Center(
                     child: Text(
-                      voice?.mark ?? '◇',
-                      style: const TextStyle(color: Colors.white, fontSize: 65),
+                      voice?.mark ?? '\u25C7',
+                      style: const TextStyle(
+                        color: VentvoColors.textPrimary,
+                        fontSize: 65,
+                      ),
                     ),
                   ),
                 ),
@@ -39,33 +47,53 @@ class VoiceCreatedScreen extends ConsumerWidget {
                 const Text(
                   'Your Ventvo Voice is born.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: VentvoColors.textPrimary,
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 25),
                 Text(
-                  '${voice?.mark ?? '◇'} ${voice?.name ?? 'Unnamed Voice'}',
+                  '${voice?.mark ?? '\u25C7'} ${voice?.name ?? 'Unnamed Voice'}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: VentvoColors.textPrimary,
+                    fontSize: 38,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 35),
                 if (voice?.expression != null)
                   Text(
                     'Presence\n${voice!.expression}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 17, height: 1.5),
+                    style: const TextStyle(
+                      color: VentvoColors.textSecondary,
+                      fontSize: 17,
+                      height: 1.5,
+                    ),
                   ),
                 const SizedBox(height: 20),
                 if (voice?.resonance != null)
                   Text(
                     'Resonance\n${voice!.resonance}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 17, height: 1.5),
+                    style: const TextStyle(
+                      color: VentvoColors.textSecondary,
+                      fontSize: 17,
+                      height: 1.5,
+                    ),
                   ),
                 const SizedBox(height: 35),
                 const Text(
                   'Your identity stays yours.\nYour Voice is what people know.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white54, fontSize: 16, height: 1.5),
+                  style: TextStyle(
+                    color: VentvoColors.textMuted,
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
                 ),
                 const SizedBox(height: 45),
                 SizedBox(
@@ -75,10 +103,15 @@ class VoiceCreatedScreen extends ConsumerWidget {
                     onPressed: () {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (_) => const VoiceSpaceScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const VoiceSpaceScreen(),
+                        ),
                       );
                     },
-                    child: const Text('Enter Ventvo', style: TextStyle(fontSize: 17)),
+                    child: const Text(
+                      'Enter Ventvo',
+                      style: TextStyle(fontSize: 17),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 30),

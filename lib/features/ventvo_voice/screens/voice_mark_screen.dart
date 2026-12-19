@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'voice_name_screen.dart';
+import '../../../core/theme/ventvo_colors.dart';
 import '../providers/voice_provider.dart';
+import 'voice_name_screen.dart';
 
 class VoiceMarkScreen extends ConsumerStatefulWidget {
   const VoiceMarkScreen({super.key});
@@ -15,12 +16,12 @@ class _VoiceMarkScreenState extends ConsumerState<VoiceMarkScreen> {
   String? selectedMark;
 
   final List<String> marks = [
-    '◇',
-    '◈',
-    '△',
-    '○',
-    '∿',
-    '✦',
+    '\u25C7',
+    '\u25C8',
+    '\u25B3',
+    '\u25CB',
+    '\u223F',
+    '\u2726',
   ];
 
   Future<void> _continue() async {
@@ -41,7 +42,7 @@ class _VoiceMarkScreenState extends ConsumerState<VoiceMarkScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -52,7 +53,7 @@ class _VoiceMarkScreenState extends ConsumerState<VoiceMarkScreen> {
                 'Choose your mark.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: VentvoColors.textPrimary,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
@@ -63,7 +64,7 @@ class _VoiceMarkScreenState extends ConsumerState<VoiceMarkScreen> {
                 'Choose the mark that represents yours.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: VentvoColors.textSecondary,
                   fontSize: 17,
                   height: 1.5,
                 ),
@@ -101,17 +102,21 @@ class _VoiceMarkScreenState extends ConsumerState<VoiceMarkScreen> {
         width: 70,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: selected ? Colors.white24 : Colors.transparent,
+          color: selected
+              ? VentvoColors.primary.withValues(alpha: 0.18)
+              : VentvoColors.surface,
           border: Border.all(
-            color: selected ? Colors.white : Colors.white24,
+            color: selected ? VentvoColors.primary : VentvoColors.border,
             width: 2,
           ),
         ),
         child: Center(
           child: Text(
             symbol,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: selected
+                  ? VentvoColors.textPrimary
+                  : VentvoColors.textSecondary,
               fontSize: 30,
             ),
           ),

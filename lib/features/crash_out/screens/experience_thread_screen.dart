@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ventvo_colors.dart';
 import '../../ventvo_voice/providers/voice_provider.dart';
 import '../models/crash_out.dart';
 import '../models/experience_thread.dart';
@@ -102,14 +103,14 @@ class _ExperienceThreadScreenState
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0E0E0E),
+      backgroundColor: VentvoColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0E0E0E),
+        backgroundColor: VentvoColors.background,
         elevation: 0,
         title: const Text(
           'Crash Out',
           style: TextStyle(
-            color: Colors.white,
+            color: VentvoColors.textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w600,
           ),
@@ -200,16 +201,16 @@ class _ConversationMessage extends StatelessWidget {
                     Text(
                       identity,
                       style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                        color: VentvoColors.textSecondary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
                   const SizedBox(width: 8),
                   Text(
                     _time(contribution.createdAt),
                     style: const TextStyle(
-                      color: Colors.white24,
+                      color: VentvoColors.textMuted,
                       fontSize: 10.5,
                     ),
                   ),
@@ -219,7 +220,7 @@ class _ConversationMessage extends StatelessWidget {
               Text(
                 contribution.content,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: VentvoColors.textPrimary,
                   fontSize: 16,
                   height: 1.5,
                 ),
@@ -230,7 +231,7 @@ class _ConversationMessage extends StatelessWidget {
                 child: const Text(
                   'Reply',
                   style: TextStyle(
-                    color: Colors.white30,
+                    color: VentvoColors.textMuted,
                     fontSize: 11.5,
                   ),
                 ),
@@ -268,7 +269,7 @@ class _ReplyPreview extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
       decoration: const BoxDecoration(
         border: Border(
-          left: BorderSide(color: Colors.white24, width: 2),
+          left: BorderSide(color: VentvoColors.primary, width: 2),
         ),
       ),
       child: Text(
@@ -276,7 +277,7 @@ class _ReplyPreview extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-          color: Colors.white30,
+          color: VentvoColors.textMuted,
           fontSize: 11.5,
         ),
       ),
@@ -305,9 +306,9 @@ class _ReplyBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       decoration: const BoxDecoration(
-        color: Color(0xFF151515),
+        color: VentvoColors.surfaceElevated,
         border: Border(
-          top: BorderSide(color: Colors.white10),
+          top: BorderSide(color: VentvoColors.border),
         ),
       ),
       child: Row(
@@ -316,7 +317,7 @@ class _ReplyBar extends StatelessWidget {
             child: Text(
               'Replying to ${identity.isEmpty ? 'this message' : identity}',
               style: const TextStyle(
-                color: Colors.white54,
+                color: VentvoColors.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -324,7 +325,7 @@ class _ReplyBar extends StatelessWidget {
           IconButton(
             onPressed: onCancel,
             icon: const Icon(Icons.close_rounded, size: 17),
-            color: Colors.white38,
+            color: VentvoColors.textMuted,
           ),
         ],
       ),
@@ -348,9 +349,9 @@ class _Composer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 10, 10),
       decoration: const BoxDecoration(
-        color: Color(0xFF141414),
+        color: VentvoColors.surface,
         border: Border(
-          top: BorderSide(color: Colors.white10),
+          top: BorderSide(color: VentvoColors.border),
         ),
       ),
       child: Row(
@@ -362,15 +363,15 @@ class _Composer extends StatelessWidget {
               minLines: 1,
               maxLines: 5,
               style: const TextStyle(
-                color: Colors.white,
+                color: VentvoColors.textPrimary,
                 fontSize: 15.5,
                 height: 1.4,
               ),
               decoration: InputDecoration(
                 hintText: 'Say something...',
-                hintStyle: const TextStyle(color: Colors.white30),
+                hintStyle: const TextStyle(color: VentvoColors.textMuted),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.055),
+                fillColor: VentvoColors.surfaceElevated,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 15,
                   vertical: 11,
@@ -387,12 +388,11 @@ class _Composer extends StatelessWidget {
             tooltip: 'Send',
             onPressed: enabled ? onSend : null,
             icon: const Icon(Icons.arrow_upward_rounded),
-            color: Colors.white,
-            disabledColor: Colors.white24,
+            color: VentvoColors.primary,
+            disabledColor: VentvoColors.textMuted,
           ),
         ],
       ),
     );
   }
 }
-

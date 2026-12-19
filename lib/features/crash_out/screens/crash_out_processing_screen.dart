@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/ventvo_colors.dart';
@@ -237,7 +237,7 @@ class _CrashOutProcessingScreenState
     }
 
     return const Scaffold(
-      backgroundColor: Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 28, vertical: 24),

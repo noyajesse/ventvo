@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ventvo_colors.dart';
 import '../../spaces/models/space.dart';
 import '../../spaces/providers/space_provider.dart';
 import '../../ventvo_voice/models/vent.dart';
@@ -53,19 +54,19 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
     final isOpenDiscussion = space?.isOpenDiscussion ?? false;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: VentvoColors.background,
         elevation: 0,
         title: const Text(
           'Open Discussion',
           style: TextStyle(
-            color: Colors.white,
+            color: VentvoColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
         iconTheme: const IconThemeData(
-          color: Colors.white,
+          color: VentvoColors.textPrimary,
         ),
       ),
       body: Column(
@@ -75,9 +76,9 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  '◇ ${widget.vent.voiceMark}',
+                  '\u25C7 ${widget.vent.voiceMark}',
                   style: const TextStyle(
-                    color: Colors.white70,
+                    color: VentvoColors.textSecondary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -86,7 +87,7 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                 Text(
                   widget.vent.content,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: VentvoColors.textPrimary,
                     fontSize: 19,
                     height: 1.4,
                   ),
@@ -98,20 +99,21 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                     vertical: 9,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white10,
+                    color: VentvoColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: VentvoColors.border),
                   ),
                   child: const Text(
                     'Open Discussion',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: VentvoColors.textSecondary,
                       fontSize: 13,
                     ),
                   ),
                 ),
                 const SizedBox(height: 30),
                 const Divider(
-                  color: Colors.white12,
+                  color: VentvoColors.border,
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -119,7 +121,7 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                       ? 'Voices in the discussion'
                       : 'This Space is not open for discussion.',
                   style: const TextStyle(
-                    color: Colors.white70,
+                    color: VentvoColors.textSecondary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -131,13 +133,14 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                       margin: const EdgeInsets.only(bottom: 14),
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white10,
+                        color: VentvoColors.surface,
                         borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: VentvoColors.border),
                       ),
                       child: Text(
                         response,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: VentvoColors.textPrimary,
                           fontSize: 16,
                           height: 1.4,
                         ),
@@ -151,22 +154,27 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
           if (isOpenDiscussion)
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-              color: const Color(0xFF111111),
+              decoration: const BoxDecoration(
+                color: VentvoColors.background,
+                border: Border(
+                  top: BorderSide(color: VentvoColors.border),
+                ),
+              ),
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: controller,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: VentvoColors.textPrimary,
                       ),
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         hintText: 'Add your perspective...',
-                        hintStyle: const TextStyle(
-                          color: Colors.white38,
+                        hintStyle: TextStyle(
+                          color: VentvoColors.textMuted,
                         ),
                         filled: true,
-                        fillColor: Colors.white10,
+                        fillColor: VentvoColors.surfaceElevated,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.all(
                             Radius.circular(22),
@@ -181,7 +189,7 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                     onPressed: addResponse,
                     icon: const Icon(
                       Icons.arrow_upward,
-                      color: Colors.white,
+                      color: VentvoColors.primary,
                     ),
                   ),
                 ],
