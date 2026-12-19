@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+
+import '../../../core/theme/ventvo_colors.dart';
 import 'voice_discovery_screen.dart';
 
 class VentvoVoiceWelcomeScreen extends StatelessWidget {
@@ -14,8 +16,8 @@ class VentvoVoiceWelcomeScreen extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF111111),
-              Color(0xFF1C1C1C),
+              VentvoColors.background,
+              VentvoColors.surface,
             ],
           ),
         ),
@@ -25,68 +27,60 @@ class VentvoVoiceWelcomeScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-
                 Container(
                   height: 120,
                   width: 120,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
+                    color: VentvoColors.primary.withValues(alpha: 0.12),
                     border: Border.all(
-                      color: Colors.white24,
+                      color: VentvoColors.primary.withValues(alpha: 0.45),
                       width: 2,
                     ),
                   ),
                   child: const Center(
                     child: Text(
-                      "◌",
+                      '\u25CC',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: VentvoColors.textPrimary,
                         fontSize: 50,
                       ),
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 60),
-
                 const Text(
-                  "Welcome to Ventvo.",
+                  'Welcome to Ventvo.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: VentvoColors.textPrimary,
                     fontSize: 30,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 const Text(
-                  "Everyone has a voice.\n"
-                  "Discover the one that will carry your thoughts.",
+                  'Everyone has a voice.\n'
+                  'Discover the one that will carry your thoughts.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: VentvoColors.textSecondary,
                     fontSize: 18,
                     height: 1.5,
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 const Text(
-                  "Your identity stays private.\n"
-                  "Your Voice is what people know.",
+                  'Your identity stays private.\n'
+                  'Your Voice is what people know.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white54,
+                    color: VentvoColors.textMuted,
                     fontSize: 15,
                     height: 1.5,
                   ),
                 ),
-
                 const SizedBox(height: 50),
-
                 SizedBox(
                   width: double.infinity,
                   height: 55,
@@ -101,7 +95,7 @@ class VentvoVoiceWelcomeScreen extends StatelessWidget {
                       );
                     },
                     child: const Text(
-                      "Discover Your Voice",
+                      'Discover Your Voice',
                       style: TextStyle(
                         fontSize: 17,
                       ),

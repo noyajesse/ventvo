@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ventvo_colors.dart';
 import '../models/voice_seed.dart';
 import '../providers/voice_provider.dart';
 import '../services/voice_seed_discovery_service.dart';
@@ -67,7 +68,7 @@ class _VoiceDiscoveryScreenState extends ConsumerState<VoiceDiscoveryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -87,7 +88,7 @@ class _VoiceDiscoveryScreenState extends ConsumerState<VoiceDiscoveryScreen> {
                       : 'Finding your Voice...',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: VentvoColors.textPrimary,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
@@ -98,7 +99,7 @@ class _VoiceDiscoveryScreenState extends ConsumerState<VoiceDiscoveryScreen> {
                     discoveredSeed.meaning,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Colors.white70,
+                      color: VentvoColors.textSecondary,
                       fontSize: 17,
                       height: 1.5,
                     ),
@@ -108,7 +109,7 @@ class _VoiceDiscoveryScreenState extends ConsumerState<VoiceDiscoveryScreen> {
                     discoveredSeed.feeling,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Colors.white54,
+                      color: VentvoColors.textMuted,
                       fontSize: 14,
                       height: 1.5,
                       fontStyle: FontStyle.italic,
@@ -119,7 +120,7 @@ class _VoiceDiscoveryScreenState extends ConsumerState<VoiceDiscoveryScreen> {
                     'Listening for a Voice that belongs here.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: VentvoColors.textSecondary,
                       fontSize: 16,
                     ),
                   ),

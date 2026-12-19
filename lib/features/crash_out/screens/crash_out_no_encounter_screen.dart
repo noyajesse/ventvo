@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+
+import '../../../core/theme/ventvo_colors.dart';
 
 class CrashOutNoEncounterScreen extends StatelessWidget {
   const CrashOutNoEncounterScreen({super.key});
@@ -6,14 +8,14 @@ class CrashOutNoEncounterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: VentvoColors.background,
         elevation: 0,
         title: const Text(
           'Crash Out',
           style: TextStyle(
-            color: Colors.white,
+            color: VentvoColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -26,7 +28,7 @@ class CrashOutNoEncounterScreen extends StatelessWidget {
               const Spacer(),
               const Icon(
                 Icons.cloud_done_outlined,
-                color: Colors.white70,
+                color: VentvoColors.textSecondary,
                 size: 54,
               ),
               const SizedBox(height: 30),
@@ -34,7 +36,7 @@ class CrashOutNoEncounterScreen extends StatelessWidget {
                 'You let it out.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: VentvoColors.textPrimary,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
@@ -44,7 +46,7 @@ class CrashOutNoEncounterScreen extends StatelessWidget {
                 'Nothing meaningful on the other side surfaced yet.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white54,
+                  color: VentvoColors.textMuted,
                   fontSize: 17,
                   height: 1.5,
                 ),
@@ -56,8 +58,8 @@ class CrashOutNoEncounterScreen extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white24),
+                    foregroundColor: VentvoColors.textPrimary,
+                    side: const BorderSide(color: VentvoColors.border),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
+import '../../../core/theme/ventvo_colors.dart';
 import '../../ventvo_voice/models/vent.dart';
 
 class SpaceMomentCard extends StatelessWidget {
@@ -17,13 +18,14 @@ class SpaceMomentCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white10,
+        color: VentvoColors.surface,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: VentvoColors.border),
       ),
       child: Text(
         vent.content,
         style: const TextStyle(
-          color: Colors.white,
+          color: VentvoColors.textPrimary,
           fontSize: 16,
           height: 1.45,
         ),

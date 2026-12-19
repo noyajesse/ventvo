@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ventvo_colors.dart';
 import '../providers/space_provider.dart';
 import '../widgets/space_card.dart';
 import 'space_screen.dart';
@@ -13,22 +14,27 @@ class SpacesScreen extends ConsumerWidget {
     final spacesAsync = ref.watch(spaceProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF111111),
+        backgroundColor: VentvoColors.background,
         elevation: 0,
         title: const Text(
           'Spaces',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: VentvoColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: VentvoColors.textPrimary),
       ),
       body: spacesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: VentvoColors.primary),
+        ),
         error: (_, _) => const Center(
           child: Text(
             'Unable to load Spaces.',
-            style: TextStyle(color: Colors.white70),
+            style: TextStyle(color: VentvoColors.textSecondary),
           ),
         ),
         data: (spaces) {
@@ -36,7 +42,7 @@ class SpacesScreen extends ConsumerWidget {
             return const Center(
               child: Text(
                 'No Spaces yet.',
-                style: TextStyle(color: Colors.white54, fontSize: 17),
+                style: TextStyle(color: VentvoColors.textMuted, fontSize: 17),
               ),
             );
           }

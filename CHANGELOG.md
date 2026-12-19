@@ -1,3 +1,14 @@
+## Unreleased — VentvoColors UI unification
+
+### Changed
+- Unified Spaces (`spaces_screen.dart`, `space_card.dart`, `space_moment_card.dart`) onto `VentvoColors` surfaces, borders, and text hierarchy.
+- Unified Ventvo Voice welcome, discovery, resonance, mark, name, birth, created, and seed manifestation gallery screens onto `VentvoColors` with violet selection states.
+- Unified `crash_out_no_encounter_screen.dart`, `crash_out_processing_screen.dart`, `experience_thread_screen.dart`, and `discussion_screen.dart` onto `VentvoColors`.
+- Converted literal symbol/emoji glyphs in the updated screens to Dart Unicode escapes.
+
+### Preserved
+- No changes to navigation, routes, providers, Supabase backend wiring, or domain boundaries.
+- Retained `crash_out_space_screen.dart` styling from `e5b3376` and existing white foregrounds on primary/buttonBlue controls.
 ## Unreleased — Crash Out Voice ownership boundaries
 
 ### Added

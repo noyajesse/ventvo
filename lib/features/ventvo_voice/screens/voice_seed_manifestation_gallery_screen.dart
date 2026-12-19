@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
+import '../../../core/theme/ventvo_colors.dart';
 import '../services/voice_identity_catalog.dart';
 import '../widgets/voice_seed_manifestation.dart';
 
@@ -16,10 +17,10 @@ class VoiceSeedManifestationGalleryScreen extends StatelessWidget {
     final seeds = VoiceIdentityCatalog.seeds;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF111111),
-        foregroundColor: Colors.white,
+        backgroundColor: VentvoColors.background,
+        foregroundColor: VentvoColors.textPrimary,
         title: const Text('Voice Seed Manifestations'),
       ),
       body: ListView.separated(
@@ -34,7 +35,8 @@ class VoiceSeedManifestationGalleryScreen extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+              color: VentvoColors.surface,
+              border: Border.all(color: VentvoColors.border),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
@@ -48,7 +50,7 @@ class VoiceSeedManifestationGalleryScreen extends StatelessWidget {
                 Text(
                   '${seed.word} ${seed.mark.symbol}',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: VentvoColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w500,
                   ),
@@ -57,16 +59,16 @@ class VoiceSeedManifestationGalleryScreen extends StatelessWidget {
                 Text(
                   seed.essence,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.70),
+                  style: const TextStyle(
+                    color: VentvoColors.textSecondary,
                     fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${manifestation.motion.name} · ${manifestation.reveal.name}',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.35),
+                  '${manifestation.motion.name} \u00B7 ${manifestation.reveal.name}',
+                  style: const TextStyle(
+                    color: VentvoColors.textMuted,
                     fontSize: 11,
                     letterSpacing: 0.4,
                   ),

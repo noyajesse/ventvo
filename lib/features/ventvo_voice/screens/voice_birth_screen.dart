@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'voice_created_screen.dart';
+import '../../../core/theme/ventvo_colors.dart';
 import '../providers/voice_provider.dart';
+import 'voice_created_screen.dart';
 
 class VoiceBirthScreen extends ConsumerStatefulWidget {
   const VoiceBirthScreen({super.key});
@@ -27,7 +28,7 @@ class _VoiceBirthScreenState extends ConsumerState<VoiceBirthScreen> {
     final voice = ref.watch(ventvoVoiceProvider).asData?.value;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: VentvoColors.background,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -39,29 +40,45 @@ class _VoiceBirthScreenState extends ConsumerState<VoiceBirthScreen> {
                   opacity: revealed ? 1 : 0.3,
                   duration: const Duration(seconds: 2),
                   child: Text(
-                    revealed ? (voice?.mark ?? '◇') : '◌',
-                    style: const TextStyle(color: Colors.white, fontSize: 80),
+                    revealed ? (voice?.mark ?? '\u25C7') : '\u25CC',
+                    style: const TextStyle(
+                      color: VentvoColors.textPrimary,
+                      fontSize: 80,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 40),
                 Text(
-                  revealed ? 'Your Voice has awakened.' : 'Your Voice is taking shape...',
+                  revealed
+                      ? 'Your Voice has awakened.'
+                      : 'Your Voice is taking shape...',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: VentvoColors.textPrimary,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 25),
                 if (revealed)
                   Text(
                     voice?.name ?? 'Unnamed Voice',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: VentvoColors.textPrimary,
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 const SizedBox(height: 20),
                 if (revealed)
                   Text(
                     'A Voice carrying ${voice?.resonance ?? 'its own resonance'}.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 17),
+                    style: const TextStyle(
+                      color: VentvoColors.textSecondary,
+                      fontSize: 17,
+                    ),
                   ),
                 const SizedBox(height: 50),
                 if (revealed)
@@ -72,10 +89,15 @@ class _VoiceBirthScreenState extends ConsumerState<VoiceBirthScreen> {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const VoiceCreatedScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const VoiceCreatedScreen(),
+                          ),
                         );
                       },
-                      child: const Text('Meet Your Voice', style: TextStyle(fontSize: 17)),
+                      child: const Text(
+                        'Meet Your Voice',
+                        style: TextStyle(fontSize: 17),
+                      ),
                     ),
                   ),
               ],
